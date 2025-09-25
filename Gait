@@ -1,0 +1,45 @@
+clc; clear; close all;
+
+%% --- Simulated Gait Data ---
+Fs = 100;               % Sampling frequency (Hz)
+t = 0:1/Fs:5;           % Time (5 seconds)
+f = 1;                  % Step frequency (1 Hz ≈ 60 steps/min)
+gait_signal = sin(2*pi*f*t);  % Simulated gait cycle (periodic)
+
+%% --- Detect gait events (heel strikes = peaks) ---
+[peaks, locs] = findpeaks(gait_signal, t, 'MinPeakDistance',0.5);
+
+stride_times = diff(locs);           % Stride durations
+mean_stride_time = mean(stride_times);
+cadence = 60 / mean_stride_time;     % Steps per minute
+
+%% --- Assume spatial values (example for a subject) ---
+step_length = 0.7;             % meters
+stride_length = 2 * step_length; 
+walking_speed = stride_length / mean_stride_time; % m/s
+
+%% --- Gait Phases (approximate percentages) ---
+stance_phase = 60;   % % of gait cycle
+swing_phase  = 40;   % % of gait cycle
+double_support = 20; % % of gait cycle
+
+%% --- Display Results ---
+fprintf("=== Gait Analysis Results ===\n");
+fprintf("Mean Stride Time  : %.2f sec\n", mean_stride_time);
+fprintf("Cadence           : %.1f steps/min\n", cadence);
+fprintf("Step Length       : %.2f m\n", step_length);
+fprintf("Stride Length     : %.2f m\n", stride_length);
+fprintf("Walking Speed     : %.2f m/s\n", walking_speed);
+fprintf("Stance Phase      : %d %% of gait cycle\n", stance_phase);
+fprintf("Swing Phase       : %d %% of gait cycle\n", swing_phase);
+fprintf("Double Support    : %d %% of gait cycle\n", double_support);
+
+%% --- Plot Simulated Gait Signal ---
+figure('Name','Simulated Gait Cycle','Color','w');
+plot(t, gait_signal, 'b-', 'LineWidth',1.5); hold on;
+plot(locs, peaks, 'ro', 'MarkerFaceColor','r');
+xlabel('Time (s)');
+ylabel('Amplitude (simulated gait)');
+title('Gait Cycle Simulation (Heel Strikes Marked)');
+grid on;
+legend('Simulated gait cycle','Heel strike events');
